@@ -1,32 +1,28 @@
 # Changelog
 
-## [1.3.0] - 2026-11-27
-### Modificato
-- Migrata la localizzazione ai file `.resx` standard .NET (`Resources.resx` in Inglese come fallback di default, `Resources.en-US.resx` e `Resources.it-IT.resx`) con generazione automatica dei satellite assemblies (`en-US\` e `it-IT\CashRounding.resources.dll`) in fase di build.
-
 ## [1.2.0] - 2026-11-27
-### Aggiunto
-- Azzeramento automatico di eventuali righe di pagamento non ancora processate (`PaymentStatus.New`, esclusi prepagamenti e pagamenti già processati/fiscalizzati esternamente) quando l'operatore applica o rimuove l'arrotondamento tramite il pulsante sulla schermata di pagamento, evitando importi dovuti disallineati e richiedendo il reinserimento del pagamento sul nuovo totale.
-- Messaggi di notifica dedicati (IT/EN) quando i pagamenti inseriti vengono azzerati.
+### Added
+- Automatic reset of any unprocessed payment items (`PaymentStatus.New`, excluding prepayments and externally processed/fiscalized payments) when applying or removing rounding via the payment screen button, preventing overpaid amounts and prompting the operator to re-enter the payment on the new total.
+- Dedicated localized notifications (EN/IT) when entered payments are cleared.
 
 ## [1.1.0] - 2026-11-27
-### Aggiunto
-- Pulsante toggle dedicato sulla schermata di pagamento (`AddButtonToPaymentScreen`) con stato dinamico (`Arrotonda (-0,02)` / `Arrotondato (-0,02)` / `Già arrotondato`) per applicare o rimuovere l'arrotondamento con 1 tocco prima di inserire il pagamento.
-- Impostazione `AutoApplyOnEnterPaymentScreen` (default `false`, attivabile anche dal menu Plugin) per applicare automaticamente l'arrotondamento all'ingresso nella schermata di pagamento (`NavigatingToPaymentScreen`).
-- Gestione esplicita degli ordini con preconto già stampato (`OrderStatus.Bill`) con conferma operatore per annullare il preconto se richiesto.
+### Added
+- Dedicated toggle button on the payment screen (`AddButtonToPaymentScreen`) with dynamic state (`Round (-0.02)` / `Rounded (-0.02)` / `Already rounded`) to apply or remove rounding with 1 tap before entering payment.
+- `AutoApplyOnEnterPaymentScreen` setting (default `false`, also toggleable from the Plugins menu) to automatically apply rounding on `NavigatingToPaymentScreen`.
+- Explicit handling of orders with a printed bill (`OrderStatus.Bill`) with operator confirmation to cancel the bill if needed.
 
-### Corretto
-- Risolta `ConstraintViolationException` su `OrderStatus.Bill` rimuovendo la modifica dell'ordine in `BeforeDoCheque` (dove Syrve ha già portato l'ordine in stato `Bill`) e spostandola su `AddButtonToPaymentScreen` e `NavigatingToPaymentScreen`.
+### Fixed
+- Resolved `ConstraintViolationException` on `OrderStatus.Bill` by moving order modification out of `BeforeDoCheque` (where Syrve has already transitioned the order to `Bill`) into `AddButtonToPaymentScreen` and `NavigatingToPaymentScreen`.
 
 ## [1.0.1] - 2026-11-27
-### Corretto
-- Risolta l'eccezione `EntityAlreadyInUseException` durante l'applicazione dello sconto sulla schermata di pagamento.
+### Fixed
+- Resolved `EntityAlreadyInUseException` when applying the discount on the payment screen.
 
-### Aggiunto
-- Versionamento esplicito nel `.csproj` e log della versione dell'assembly all'avvio del plugin.
+### Added
+- Explicit assembly versioning in `.csproj` and startup version logging.
 
 ## [1.0.0] - 2026-11-27
-### Aggiunto
-- Prima release del plugin `CashRounding` (API V8 / `.NET Framework 4.7.2`) per arrotondamento per difetto al multiplo di `0,05`.
-- Pulsante nel menu Plugin POS touchscreen per selezionare esclusivamente gli sconti attivi con `DiscountByFlexibleSum == true`.
-- Supporto bilingue Italiano / Inglese con aggiornamento dinamico su `CurrentCultureChanged`.
+### Added
+- Initial release of the `CashRounding` plugin (API V8 / `.NET Framework 4.7.2`) for downward rounding to `0.05` multiples.
+- Touchscreen Plugins menu button to select exclusively active discounts with `DiscountByFlexibleSum == true`.
+- Bilingual English / Italian support with dynamic updates on `CurrentCultureChanged`.

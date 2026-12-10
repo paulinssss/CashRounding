@@ -1,56 +1,64 @@
 # CashRounding — SyrveFront POS Plugin (API V8)
 
-Plugin per **SyrveFront POS (API V8 / .NET Framework 4.7.2)** che esegue l'arrotondamento **per difetto in favore del cliente** al multiplo di **0,05** (eliminando le monete da 1 e 2 centesimi) tramite uno **sconto libero a importo** configurato in Syrve BackOffice.
+Plugin for **SyrveFront POS (API V8 / .NET Framework 4.7.2)** that rounds the order total **down in favor of the customer** to the nearest **0.05** multiple (eliminating 1-cent and 2-cent coins) using a **flexible-sum discount** configured in Syrve BackOffice.
 
-Lingue supportate: **Inglese** (default/fallback e `en-US`) e **Italiano** (`it-IT`), gestite tramite file `.resx` standard .NET con satellite assemblies (`en-US\CashRounding.resources.dll`, `it-IT\CashRounding.resources.dll`) e rilevamento automatico dalla lingua di SyrveFront.
-
----
-
-## Esempi di arrotondamento / Rounding examples
-- `0,17` → sconto `0,02` → totale `0,15`
-- `0,24` → sconto `0,04` → totale `0,20`
-- `1,01` → sconto `0,01` → totale `1,00`
-- `1,05` → sconto `0,00` → totale `1,05`
+Supported languages: **English** and **Italian** (automatically synchronized with SyrveFront's active culture).
 
 ---
 
-## Flusso operativo lato POS / POS Workflow
-1. **Pulsante dedicato sulla Schermata di Pagamento** (`AddButtonToPaymentScreen`):
-   - Mostra dinamicamente lo sconto applicabile (es. `Arrotonda (-0,02)`).
-   - Con **1 tocco** applica o rimuove lo sconto libero sull'ordine prima dell'inserimento del pagamento Contanti (stato selezionato `Arrotondato (-0,02)`).
-   - Se l'ordine ha già un preconto stampato (`Bill`), chiede conferma prima di annullare il preconto e applicare l'arrotondamento.
-   - Se l'operatore aveva già inserito uno o più pagamenti non ancora processati prima di premere il tasto di arrotondamento, tali pagamenti vengono **azzerati automaticamente** così da evitare importi versati superiori al nuovo totale e richiedere il reinserimento del pagamento.
-   - Se il totale è già multiplo di `0,05`, il pulsante mostra `Già arrotondato` disabilitato.
-2. **Modalità automatica opzionale all'ingresso in pagamento** (`AutoApplyOnEnterPaymentScreen`):
-   - Di default `false` (i pagamenti Carta restano invariati; sui Contanti si usa il tasto dedicato).
-   - Se impostata a `true` (anche dal menu Plugin POS), applica automaticamente l'arrotondamento su `NavigatingToPaymentScreen` all'ingresso in cassa, e il tasto sulla schermata di pagamento consente di rimuoverlo con 1 tocco in caso di pagamento con Carta.
+## Rounding Examples
+- `0.17` → discount `0.02` → final total `0.15`
+- `0.24` → discount `0.04` → final total `0.20`
+- `1.01` → discount `0.01` → final total `1.00`
+- `1.05` → discount `0.00` → final total `1.05`
 
 ---
 
-## Configurazione in Syrve BackOffice / BackOffice Setup
-1. In **Syrve Office**, vai su **Sconti e Maggiorazioni** (*Discounts and Surcharges*).
-2. Crea un nuovo sconto attivo (es. `Arrotondamento`).
-3. Abilita l'opzione **Importo libero / Flexible sum** (`DiscountByFlexibleSum = true`) e l'applicazione manuale.
-4. Salva e attendi la sincronizzazione con SyrveFront.
+## Technical Requirements
+- Target Framework: `.NET Framework 4.7.2` (`net472`)
+- SyrveFront API: `Resto.Front.Api.V8` (`8.7.6032`)
+- `System.Reactive`: `4.2.0`
+- `LicenseModuleId`: `21150218`
 
 ---
 
-## Installazione / Installation
-1. Compila in Release:
+## BackOffice Setup
+1. In **Syrve Office**, go to **Discounts and Surcharges**.
+2. Create an active discount (e.g., `Rounding` / `Arrotondamento`).
+3. Enable **Flexible sum** (`DiscountByFlexibleSum = true`) and manual application.
+4. Save and wait for synchronization with SyrveFront.
+
+---
+
+## POS Workflow
+1. **Dedicated Payment Screen Button** (`AddButtonToPaymentScreen`):
+   - Dynamically displays the applicable rounding discount (e.g., `Round (-0.02)`).
+   - With **1 tap**, applies or removes the flexible-sum discount on the order before entering the cash payment (checked state: `Rounded (-0.02)`).
+   - If the order already has a printed bill (`OrderStatus.Bill`), prompts for confirmation before cancelling the bill and applying rounding.
+   - If the operator had already entered one or more unprocessed payments before tapping the rounding button, those payments are **automatically cleared** so that the operator can re-enter the payment for the new rounded total.
+   - If the total is already a `0.05` multiple, the button displays `Already rounded` (disabled).
+2. **Optional Auto-Apply on Entering Payment Screen** (`AutoApplyOnEnterPaymentScreen`):
+   - Default is `false` (card payments remain untouched; for cash payments, use the dedicated button).
+   - When set to `true` (also toggleable from the POS Plugins menu), automatically applies rounding on `NavigatingToPaymentScreen`, while keeping the payment screen button available to remove it with 1 tap if paying by card.
+
+---
+
+## Build & Installation
+1. Build in Release mode:
    ```powershell
    dotnet build CashRounding.csproj -c Release
    ```
-2. Copia la cartella `bin\Release\Resto.Front.Api.CashRounding.V8\` nella cartella `Plugins` di SyrveFront.
-3. Avvia SyrveFront e apri il menu **Plugin** → **Arrotondamento Contanti** (*Cash Rounding*) → **Seleziona sconto arrotondamento** (*Select rounding discount*).
-   - L'elenco mostra **esclusivamente** gli sconti attivi con importo libero (`DiscountByFlexibleSum`).
-   - La selezione viene salvata automaticamente in `CashRounding.dll.config` senza riavviare il POS.
+2. Copy `bin\Release\Resto.Front.Api.CashRounding.V8\` into SyrveFront's `Plugins` directory.
+3. Start SyrveFront and open **Plugins** → **Cash Rounding** → **Select rounding discount**.
+   - The list shows **only** active discounts with **Flexible sum** (`DiscountByFlexibleSum == true`) enabled.
+   - The selection is saved automatically to `CashRounding.dll.config` without restarting the POS.
 
 ---
 
-## Parametri `CashRounding.dll.config`
-- `Enabled`: `true` / `false` (abilita o disabilita il plugin).
-- `AutoApplyOnEnterPaymentScreen`: `false` / `true` (se `true`, applica automaticamente lo sconto su `NavigatingToPaymentScreen`).
-- `DiscountTypeId`: GUID dello sconto libero (impostato automaticamente dal menu Plugin; ha priorità sul nome).
-- `DiscountTypeName`: nome dello sconto libero in Syrve BackOffice (fallback se `DiscountTypeId` è vuoto).
-- `RoundingStep`: passo di arrotondamento (default `0.05`).
-- `ShowNotification`: `true` / `false` (mostra un toast discreto quando l'arrotondamento viene applicato/rimosso).
+## Configuration (`CashRounding.dll.config`)
+- `Enabled`: `true` / `false` (enables or disables the plugin).
+- `AutoApplyOnEnterPaymentScreen`: `false` / `true` (when `true`, automatically applies rounding on `NavigatingToPaymentScreen`).
+- `DiscountTypeId`: GUID of the flexible-sum discount (automatically set from the Plugins menu; takes priority over name).
+- `DiscountTypeName`: name of the flexible-sum discount in Syrve BackOffice (fallback when `DiscountTypeId` is empty).
+- `RoundingStep`: rounding step (default `0.05`).
+- `ShowNotification`: `true` / `false` (displays a non-blocking toast notification when rounding is applied or removed).
